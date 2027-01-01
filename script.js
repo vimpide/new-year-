@@ -1,7 +1,6 @@
 const canvas = document.querySelector("#confetti");
 const button = document.querySelector("#celebrate");
 const status = document.querySelector("#status");
-const year = document.querySelector("#year");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const context = canvas.getContext("2d");
 const colors = ["#f6c86b", "#ff8a5c", "#9b87ff", "#70e1c2", "#f8f7ff"];
@@ -9,8 +8,6 @@ const colors = ["#f6c86b", "#ff8a5c", "#9b87ff", "#70e1c2", "#f8f7ff"];
 let particles = [];
 let animationFrame = null;
 let lastTime = 0;
-
-year.textContent = new Date().getFullYear();
 
 function resizeCanvas() {
   const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -78,14 +75,14 @@ function animate(time) {
 
 function celebrate() {
   if (reduceMotion.matches) {
-    status.textContent = "Wishing you a wonderful year ahead!";
+    status.textContent = "Wishing you a wonderful 2027!";
     return;
   }
 
   const bounds = button.getBoundingClientRect();
   createBurst(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2, 110);
   createBurst(window.innerWidth / 2, window.innerHeight * 0.22, 70);
-  status.textContent = "Hope this year is extraordinary for you!";
+  status.textContent = "Hope 2027 is extraordinary for you!";
 }
 
 button.addEventListener("click", celebrate);
