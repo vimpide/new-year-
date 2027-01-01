@@ -4,6 +4,7 @@ const status = document.querySelector("#status");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const context = canvas.getContext("2d");
 const colors = ["#f6c86b", "#ff8a5c", "#9b87ff", "#70e1c2", "#f8f7ff"];
+const maxParticles = 240;
 
 let particles = [];
 let animationFrame = null;
@@ -19,7 +20,10 @@ function resizeCanvas() {
 }
 
 function createBurst(x, y, count) {
-  for (let index = 0; index < count; index += 1) {
+  const available = Math.max(0, maxParticles - particles.length);
+  const burstCount = Math.min(count, available);
+
+  for (let index = 0; index < burstCount; index += 1) {
     particles.push({
       x,
       y,
@@ -29,6 +33,7 @@ function createBurst(x, y, count) {
       width: 5 + Math.random() * 7,
       height: 3 + Math.random() * 5,
       color: colors[Math.floor(Math.random() * colors.length)],
+      shape: Math.random() > 0.8 ? "circle" : "rect",
       rotation: Math.random() * Math.PI,
       spin: (Math.random() - 0.5) * 0.3,
       life: 0,
@@ -36,7 +41,7 @@ function createBurst(x, y, count) {
     });
   }
 
-  if (animationFrame === null) {
+  if (animationFrame === null && particles.length > 0) {
     lastTime = performance.now();
     animationFrame = requestAnimationFrame(animate);
   }
@@ -61,7 +66,15 @@ function animate(time) {
     context.rotate(particle.rotation);
     context.globalAlpha = Math.max(0, 1 - particle.life / particle.ttl);
     context.fillStyle = particle.color;
-    context.fillRect(-particle.width / 2, -particle.height / 2, particle.width, particle.height);
+
+    if (particle.shape === "circle") {
+      context.beginPath();
+      context.arc(0, 0, particle.width / 2, 0, Math.PI * 2);
+      context.fill();
+    } else {
+      context.fillRect(-particle.width / 2, -particle.height / 2, particle.width, particle.height);
+    }
+
     context.restore();
   }
 
@@ -71,6 +84,17 @@ function animate(time) {
     animationFrame = null;
     context.clearRect(0, 0, window.innerWidth, window.innerHeight);
   }
+}
+
+function clearConfetti() {
+  particles = [];
+
+  if (animationFrame !== null) {
+    cancelAnimationFrame(animationFrame);
+    animationFrame = null;
+  }
+
+  context.clearRect(0, 0, window.innerWidth, window.innerHeight);
 }
 
 function celebrate() {
@@ -87,6 +111,15 @@ function celebrate() {
 
 button.addEventListener("click", celebrate);
 window.addEventListener("resize", resizeCanvas);
+
+if (typeof reduceMotion.addEventListener === "function") {
+  reduceMotion.addEventListener("change", (event) => {
+    if (event.matches) {
+      clearConfetti();
+    }
+  });
+}
+
 resizeCanvas();
 
 if (!reduceMotion.matches) {
